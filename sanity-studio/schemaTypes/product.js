@@ -31,14 +31,6 @@ export const productType = defineType({
         }),
 
         defineField({
-            name: 'shortDescription',
-            title: 'Descripción corta',
-            type: 'string',
-            group: 'information',
-            validation: (Rule) => Rule.required().min(10).max(150),
-        }),
-
-        defineField({
             name: 'description',
             title: 'Descripción',
             type: 'text',

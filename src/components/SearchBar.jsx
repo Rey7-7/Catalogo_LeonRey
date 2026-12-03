@@ -10,7 +10,7 @@ function SearchBar({ value, onSearchChange }) {
         id="product-search"
         className="search-input"
         type="search"
-        placeholder="Ej. hidrolavadora"
+        placeholder="Escribe el nombre de tu producto"
         value={value}
         onChange={(event) => onSearchChange(event.target.value)}
       />

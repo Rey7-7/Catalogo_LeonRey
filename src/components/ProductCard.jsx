@@ -1,8 +1,8 @@
 import { Link } from "react-router"
 
-function ProductCard({name, shortDescription, price, inStock, featured, image, slug}){
+function ProductCard({name, description, price, inStock, featured, image, slug}){
 
-const phoneNumber = '5210000000000'
+const phoneNumber = '522261009312'
 const message = `Hola, me interesa el producto ${name} con precio de $${price}.`
 const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
 const isFeatured = featured && inStock
@@ -23,7 +23,7 @@ const isFeatured = featured && inStock
                 {name}
                 </Link>
             </h3>
-            <p>{shortDescription}</p>
+            <p className="product-card-description">{description}</p>
             <p className="product-price">Precio: ${price}</p>
             {inStock ? (
                 <a
