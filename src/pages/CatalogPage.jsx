@@ -101,7 +101,7 @@ function CatalogPage() {
         <p>Puedes contactarnos mediante nuestras redes sociales:</p>
         <nav className="footer-social-links" aria-label="Redes sociales">
           <a
-            href="https://www.facebook.com"
+            href="https://www.facebook.com/share/1Dyniz75Pn/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visítanos en Facebook"
