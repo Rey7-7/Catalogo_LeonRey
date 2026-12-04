@@ -113,7 +113,6 @@ export const productType = defineType({
                     title: 'Texto alternativo',
                     type: 'string',
                     description: 'Describe brevemente lo que aparece en la fotografía.',
-                    validation: (Rule) => Rule.required(),
                     },
                 ],
                 },
