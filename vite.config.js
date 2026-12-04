@@ -10,7 +10,7 @@ export default defineConfig({
       includeAssets: ['pwa-512x512.png'],
       manifest: {
         name: 'DeTochoMorocho Admin',
-        short_name: 'Admin LeónRey',
+        short_name: 'Catalogo',
         description: 'Gestión de productos del catálogo',
         theme_color: '#b51217',
         background_color: '#f7f2ed',
