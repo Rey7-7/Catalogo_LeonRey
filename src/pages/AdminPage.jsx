@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { get, set } from 'idb-keyval'
+import { Camera, Images } from 'lucide-react'
+import ImageCropModal from '../components/ImageCropModal';
 import '../admin.css'
 
 const OFFLINE_QUEUE_KEY = 'leonrey_offline_products'
@@ -56,6 +58,7 @@ export default function AdminPage() {
   const [featured, setFeatured] = useState(false)
   // Cada elemento: { isNew: boolean, src: string, assetId?: string, _key?: string }
   const [formImages, setFormImages] = useState([])
+  const [cropQueue, setCropQueue] = useState([]) // Cola de DataURLs pendientes por recortar
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState({ type: '', text: '' })
 
@@ -159,16 +162,33 @@ export default function AdminPage() {
     return () => clearTimeout(timer)
   }, [feedback])
 
+  const readFileAsDataURL = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+
   const handleImageSelect = async (e) => {
     const files = Array.from(e.target.files || [])
     if (!files.length) return
 
-    const slotsLeft = 6 - formImages.length
-    const selected = files.slice(0, slotsLeft)
-    const compressed = await Promise.all(selected.map((f) => compressImage(f)))
-    const newItems = compressed.map((src) => ({ isNew: true, src }))
-    setFormImages((prev) => [...prev, ...newItems])
+    const slotsLeft = 6 - formImages.length - cropQueue.length
+    const selected = files.slice(0, Math.max(0, slotsLeft))
+    const rawUrls = await Promise.all(selected.map(readFileAsDataURL))
+
+    setCropQueue((prev) => [...prev, ...rawUrls])
     e.target.value = ''
+  }
+
+  const handleCropConfirm = (croppedDataUrl) => {
+    setFormImages((prev) => [...prev, { isNew: true, src: croppedDataUrl }])
+    setCropQueue((prev) => prev.slice(1))
+  }
+
+  const handleCropCancel = () => {
+    setCropQueue((prev) => prev.slice(1))
   }
 
   const removeImage = (index) => {
@@ -332,7 +352,7 @@ export default function AdminPage() {
           </div>
         </div>
         <button type="button" onClick={handleLogout} className="admin-logout-btn">
-          Salir
+          Cerrar Sesión
         </button>
       </header>
 
@@ -361,18 +381,43 @@ export default function AdminPage() {
 
             <div className="admin-field">
               <label>Fotografías ({formImages.length}/6) — La 1ª será la portada</label>
-              <div className="admin-photo-grid">
-                {formImages.map((img, idx) => (
-                  <div key={idx} className="admin-photo-thumb">
-                    <img src={img.src} alt={`Vista previa ${idx + 1}`} />
-                    <button type="button" onClick={() => removeImage(idx)}>
-                      ×
-                    </button>
-                  </div>
-                ))}
-                {formImages.length < 6 && (
-                  <label className="admin-photo-add">
-                    <span>+ Foto / Cámara</span>
+
+              {formImages.length > 0 && (
+                <div className="admin-photo-grid">
+                  {formImages.map((img, idx) => (
+                    <div key={idx} className="admin-photo-thumb">
+                      <img src={img.src} alt={`Vista previa ${idx + 1}`} />
+                      <button type="button" onClick={() => removeImage(idx)}>
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {formImages.length < 6 && (
+                <div className="admin-photo-actions">
+                  {/* Botón 1: Abre directamente la cámara trasera */}
+                  <label className="admin-photo-btn admin-photo-btn--camera">
+                    <span className="admin-photo-btn-icon" aria-hidden="true">
+                      <Camera size={20} strokeWidth={2} />
+                    </span>
+                    <span className="admin-photo-btn-text">Tomar foto</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleImageSelect}
+                      hidden
+                    />
+                  </label>
+
+                  {/* Botón 2: Abre la galería para elegir una o varias fotos */}
+                  <label className="admin-photo-btn admin-photo-btn--gallery">
+                    <span className="admin-photo-btn-icon" aria-hidden="true">
+                      <Images size={20} strokeWidth={2} />
+                    </span>
+                    <span className="admin-photo-btn-text">Elegir de galería</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -381,8 +426,8 @@ export default function AdminPage() {
                       hidden
                     />
                   </label>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             <div className="admin-field">
@@ -564,6 +609,15 @@ export default function AdminPage() {
           Mis Productos {offlineQueue.length > 0 ? `(${offlineQueue.length})` : ''}
         </button>
       </nav>
+
+      {cropQueue.length > 0 && (
+        <ImageCropModal
+          imageSrc={cropQueue[0]}
+          queueInfo={cropQueue.length > 1 ? `Quedan ${cropQueue.length}` : ''}
+          onConfirm={handleCropConfirm}
+          onCancel={handleCropCancel}
+        />
+      )}
     </div>
   )
 }
