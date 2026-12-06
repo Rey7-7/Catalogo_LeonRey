@@ -86,7 +86,7 @@ export default function CatalogPwaBar() {
           className="pwa-pill-btn pwa-pill-btn--install"
         >
           <Download />
-          Instalar App
+          Instala la App!
         </button>
       )}
     </div>

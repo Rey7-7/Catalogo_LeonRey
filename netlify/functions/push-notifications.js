@@ -1,5 +1,5 @@
 import { createClient } from '@sanity/client'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 
 const sanityClient = createClient({
   projectId: process.env.VITE_SANITY_PROJECT_ID,

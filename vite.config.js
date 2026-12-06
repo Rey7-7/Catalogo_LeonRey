@@ -11,6 +11,10 @@ export default defineConfig({
       filename: 'sw.js',
       registerType: 'autoUpdate',
       includeAssets: ['pwa-512x512.png'],
+      devOptions: {
+        enabled: true,
+        type: 'module',
+      },
       manifest: {
         name: 'DeTochoMorocho',
         short_name: 'DeTochoMorocho',
