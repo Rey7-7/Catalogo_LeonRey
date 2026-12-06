@@ -7,6 +7,7 @@
   --brand-cream: #f7f2ed;
 }
 
+/* Animaciones */
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -19,14 +20,26 @@
   }
 }
 
+/* Estructura general */
 .app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+/* Tipografía de títulos y precios */
+.header .header-title,
+.catalog > h2,
+.product-card h3,
+.product-price,
+.product-detail h1,
+.product-detail-price {
+  font-family: 'Outfit', 'DM Sans', sans-serif;
+}
+
 /* Encabezado: estilos base para escritorio y tamaños intermedios */
 .header {
+  position: relative;
   min-height: 480px;
   display: grid;
   align-items: center;
@@ -662,6 +675,51 @@
 
 .image-modal-close svg {
   display: block;
+}
+
+/* Barra de instalación y notificaciones */
+.pwa-pill-btn {
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: white;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.pwa-pill-btn:hover {
+  transform: translateY(-1px);
+}
+
+.pwa-pill-btn--notif {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba(23, 19, 19, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.pwa-pill-btn--notif > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.pwa-pill-btn--install {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--brand-red, #b51217);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.pwa-pill-btn--install > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
 }
 
 /* Ajustes específicos para móvil */

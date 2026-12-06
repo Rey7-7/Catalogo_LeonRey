@@ -6,6 +6,7 @@ import SearchBar from "../components/SearchBar";
 import CategoryFilter from "../components/CategoryFilter";
 import facebookIcon from "../assets/facebook.png";
 import whatsappIcon from "../assets/whatsapp.png";
+import CatalogPwaBar from "../components/CatalogPwaBar";
 
 function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -55,6 +56,7 @@ function CatalogPage() {
         <p className="header-delivery">
           Servicio a domicilio en Altotonga y sus alrededores.
         </p>
+        <CatalogPwaBar />
       </header>
 
       <main className="catalog" id="catalog">

@@ -171,6 +171,25 @@
   font-size: 1.35rem;
 }
 
+.admin-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-cancel-edit-btn {
+  padding: 6px 12px;
+  color: #555555;
+  background: #eeeeee;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 .admin-field {
   display: flex;
   flex-direction: column;
@@ -399,6 +418,7 @@
 
 .admin-item-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
 }
@@ -434,6 +454,18 @@
   cursor: pointer;
 }
 
+.admin-edit-btn {
+  padding: 6px 12px;
+  color: #1e40af;
+  background: #dbeafe;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 /* Barra inferior móvil */
 .admin-bottom-nav {
   position: fixed;
@@ -460,41 +492,6 @@
 .admin-bottom-nav button.active {
   color: var(--brand-red, #b51217);
   border-top: 3px solid var(--brand-red, #b51217);
-}
-
-.admin-form-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.admin-cancel-edit-btn {
-  padding: 6px 12px;
-  color: #555555;
-  background: #eeeeee;
-  border: 1px solid #cccccc;
-  border-radius: 8px;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.admin-item-actions {
-  flex-wrap: wrap;
-}
-
-.admin-edit-btn {
-  padding: 6px 12px;
-  color: #1e40af;
-  background: #dbeafe;
-  border: none;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: bold;
-  cursor: pointer;
 }
 
 /* Modal de recorte 4:3 */
