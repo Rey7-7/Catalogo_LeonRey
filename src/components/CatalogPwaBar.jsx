@@ -15,6 +15,7 @@ export default function CatalogPwaBar() {
     typeof Notification !== 'undefined' ? Notification.permission : 'denied'
   )
   const [subscribing, setSubscribing] = useState(false)
+  const isAdmin = Boolean(localStorage.getItem("leonrey_admin_token"));
 
   useEffect(() => {
     const onBeforeInstall = (e) => {
@@ -67,7 +68,7 @@ export default function CatalogPwaBar() {
 
   return (
     <div className="catalog-pwa-bar">
-      {notifPermission === 'default' && (
+      {notifPermission === 'default' || !isAdmin && (
         <button
           type="button"
           onClick={handleEnableNotifications}

@@ -75,9 +75,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px 16px;
   color: white;
   background-color: var(--brand-black, #171313);
+}
+
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .admin-topbar-brand {
@@ -111,15 +118,52 @@
   color: #fcd34d;
 }
 
+.admin-view-store-btn,
 .admin-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
   padding: 8px 14px;
-  color: white;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 8px;
   font: inherit;
   font-size: 0.85rem;
+  font-weight: bold;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.admin-view-store-btn {
+  color: var(--brand-black, #171313);
+  background-color: white;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.admin-view-store-btn:hover {
+  transform: translateY(-1px);
+  background-color: var(--brand-cream, #f7f2ed);
+}
+
+.admin-logout-btn {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   cursor: pointer;
+}
+
+.admin-logout-btn:hover {
+  transform: translateY(-1px);
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.admin-view-store-btn:focus-visible,
+.admin-logout-btn:focus-visible {
+  outline: 3px solid var(--brand-orange, #f36b21);
+  outline-offset: 3px;
 }
 
 .admin-main {
@@ -565,4 +609,23 @@
 .crop-zoom-control input[type='range'] {
   flex: 1;
   accent-color: var(--brand-red, #b51217);
+}
+
+@media (max-width: 480px) {
+  .admin-topbar {
+    flex-wrap: wrap;
+  }
+
+  .admin-topbar-brand {
+    flex: 1 1 100%;
+  }
+
+  .admin-topbar-actions {
+    width: 100%;
+  }
+
+  .admin-topbar-actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }

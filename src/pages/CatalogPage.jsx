@@ -1,12 +1,14 @@
 import "../App.css";
 import ProductCard from "../components/ProductCard";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { getProducts } from "../services/productService";
+import { Link } from "react-router";
 import SearchBar from "../components/SearchBar";
 import CategoryFilter from "../components/CategoryFilter";
 import facebookIcon from "../assets/facebook.png";
 import whatsappIcon from "../assets/whatsapp.png";
 import CatalogPwaBar from "../components/CatalogPwaBar";
+import { ChevronLeft } from 'lucide-react';
 
 function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -14,6 +16,8 @@ function CatalogPage() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+
+  const isAdmin = Boolean(localStorage.getItem("leonrey_admin_token"));
 
   const filteredProducts = products.filter((product) => {
     const nombre = product.name.toLowerCase();
@@ -26,23 +30,47 @@ function CatalogPage() {
     return matchesCategory && matchesSearch;
   });
 
-  useEffect(() => {
-    async function loadProducts() {
-      try {
-        const data = await getProducts();
-        setProducts(data);
-      } catch (error) {
-        console.error(error);
-        setError("No fue posible cargar los productos.");
-      } finally {
-        setLoading(false);
-      }
+  // Función reutilizable para cargar productos usando tu servicio público
+  const loadProducts = useCallback(async () => {
+    try {
+      const data = await getProducts();
+      setProducts(data);
+      setError(null);
+    } catch (err) {
+      console.error(err);
+      setError("No fue posible cargar los productos.");
+    } finally {
+      setLoading(false);
     }
-    loadProducts();
   }, []);
+
+  // Carga inicial
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  // Refresco silencioso cuando el usuario regresa a la pestaña/app
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        loadProducts();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [loadProducts]);
 
   return (
     <div className="app">
+      {isAdmin && (
+        <Link to="/admin" className="catalog-admin-link">
+          <ChevronLeft size={16} aria-hidden="true" />
+          Volver a Gestión
+        </Link>
+      )}
+
       <header className="header">
         <p className="header-eyebrow">Directo hasta tu puerta</p>
 

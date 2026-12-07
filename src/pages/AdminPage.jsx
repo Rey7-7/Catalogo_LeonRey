@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { get, set } from 'idb-keyval'
 import { Camera, Images } from 'lucide-react'
+import { Link } from 'react-router'
 import ImageCropModal from '../components/ImageCropModal';
 import '../admin.css'
 
@@ -351,9 +352,12 @@ export default function AdminPage() {
             </span>
           </div>
         </div>
-        <button type="button" onClick={handleLogout} className="admin-logout-btn">
-          Cerrar Sesión
-        </button>
+        <div className="admin-topbar-actions">
+          <Link to="/" className="admin-view-store-btn">Ver tienda</Link>
+          <button type="button" onClick={handleLogout} className="admin-logout-btn">
+            Cerrar Sesión
+          </button>
+        </div>
       </header>
 
       <main className="admin-main">
