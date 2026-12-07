@@ -612,6 +612,7 @@
   z-index: 100;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background-color: #111111;
   color: white;
 }
@@ -620,6 +621,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   padding: 14px 16px;
   background-color: var(--brand-black, #171313);
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
@@ -636,22 +638,38 @@
   cursor: pointer;
 }
 
-crop-area-wrapper {
+.crop-area-wrapper {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  overflow: auto;
+  overflow: hidden;
+  box-sizing: border-box;
   background: #000000;
   touch-action: none;
+}
+
+.crop-area-wrapper > .ReactCrop {
+  max-height: 100%;
+}
+
+.crop-area-wrapper .ReactCrop__child-wrapper > img {
+  max-width: 100%;
+  max-height: calc(100vh - 260px);
+  max-height: calc(100dvh - 260px);
+  width: auto;
+  height: auto;
 }
 
 .crop-target-img {
   display: block;
   max-width: 100%;
-  max-height: calc(100vh - 220px);
+  max-height: calc(100vh - 245px);
+  max-height: calc(100dvh - 245px);
   width: auto;
   height: auto;
 }
@@ -683,8 +701,9 @@ crop-area-wrapper {
 .crop-modal-footer {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 12px;
-  padding: 16px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   background-color: var(--brand-black, #171313);
   border-top: 1px solid rgba(255, 255, 255, 0.15);
 }

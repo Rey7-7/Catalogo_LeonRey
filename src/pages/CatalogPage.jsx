@@ -10,6 +10,7 @@ import whatsappIcon from "../assets/whatsapp.png";
 import CatalogPwaBar from "../components/CatalogPwaBar";
 import { ChevronLeft } from 'lucide-react';
 import { get, set } from "idb-keyval";
+import heroLogo from "../assets/logo-tochomorocho.png";
 
 const CATALOG_CACHE_KEY = "detochomorocho_catalog_cache";
 
@@ -84,19 +85,33 @@ function CatalogPage() {
       )}
 
       <header className="header">
-        <p className="header-eyebrow">Directo hasta tu puerta</p>
+        <div className="header-container">
+          <p className="header-eyebrow">Directo hasta tu puerta</p>
 
-        <h1 className="header-title">Novedades y regalos DeTochoMorocho</h1>
+          <h1 className="header-title">
+            <span className="header-title-top">Novedades y regalos</span>
+            <span className="header-title-brand">DeTochoMorocho</span>
+          </h1>
 
-        <p className="header-description">
-          Encuentra artículos para el hogar, electrónica, accesorios,
-          herramientas y más.
-        </p>
+          <div className="header-logo-wrap">
+            <img
+              src={heroLogo}
+              alt="DeTochoMorocho App de productos variados"
+              className="header-logo"
+            />
+          </div>
 
-        <p className="header-delivery">
-          Servicio a domicilio en Altotonga y sus alrededores.
-        </p>
-        <CatalogPwaBar />
+          <div className="header-details">
+            <p className="header-description">
+              Encuentra artículos para el hogar, electrónica, accesorios, herramientas y más.
+            </p>
+            <p className="header-delivery">
+              Servicio a domicilio en Altotonga y sus alrededores.
+            </p>
+
+            <CatalogPwaBar />
+          </div>
+        </div>
       </header>
 
       <main className="catalog" id="catalog">

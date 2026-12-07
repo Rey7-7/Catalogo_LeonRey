@@ -2,10 +2,10 @@ import { useState, useRef } from 'react'
 import ReactCrop, {centerCrop, makeAspectCrop} from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
-export default function ImageCropModal({ imageSrc, onConfirm, onCancel }) {
+export default function ImageCropModal({ imageSrc, onConfirm, onCancel, initialCrop, initialAspect }) {
   const imgRef = useRef(null)
-  const [aspect, setAspect] = useState(undefined) // undefined = recorte 100% libre
-  const [crop, setCrop] = useState({
+  const [aspect, setAspect] = useState(initialAspect || undefined) 
+  const [crop, setCrop] = useState( initialCrop || {
     unit: '%',
     x: 5,
     y: 5,
@@ -109,7 +109,7 @@ const handleSelectAspect = (newAspect) => {
     ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, canvas.width, canvas.height)
 
     const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.85)
-    onConfirm(croppedDataUrl)
+    onConfirm(croppedDataUrl, crop, aspect)
   }
 
   const output = getOutputDimensions()

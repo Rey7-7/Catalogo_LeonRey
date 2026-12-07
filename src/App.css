@@ -37,99 +37,189 @@
   font-family: 'Outfit', 'DM Sans', sans-serif;
 }
 
-/* Encabezado: estilos base para escritorio y tamaños intermedios */
+/* Encabezado: móvil primero (Mobile-First) */
 .header {
   position: relative;
-  min-height: 480px;
-  display: grid;
-  align-items: center;
-  padding: 72px max(24px, calc((100% - 1100px) / 2));
+  padding: 36px 20px 44px;
   box-sizing: border-box;
-  color: white;
+  color: #0f294a;
+  background-color: #e6f1fc;
   background-image:
-    linear-gradient(
-      90deg,
-      rgba(3, 9, 19, 0.96) 0%,
-      rgba(5, 38, 58, 0.83) 43%,
-      rgba(58, 5, 8, 0.3) 70%,
-      rgba(19, 3, 4, 0.12) 100%
-    ),
-    url('./assets/hero-background4.png');
-  background-position: center, center 30%;
+      linear-gradient(
+        90deg,
+        rgb(85, 146, 250) 0%,
+        rgba(5, 38, 58, 0.295) 43%,
+        rgba(58, 5, 8, 0.3) 70%,
+        rgba(19, 3, 4, 0.12) 100%
+      ),
+      url('./assets/hero-background5.jpeg');
+  background-position: center;
   background-size: cover;
 }
 
-.header > * {
+.header-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "title-top"
+    "logo"
+    "eyebrow"
+    "title-brand"
+    "details";
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.header-container > * {
   animation: fade-in-up 0.65s ease-out both;
 }
 
-.header > :nth-child(2) {
+.header .header-title {
+  display: contents; /* Permite posicionar los 2 spans en áreas distintas del Grid */
+}
+
+.header-title-top {
+  grid-area: title-top;
+  font-size: clamp(1.75rem, 6.8vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #0f294a;
+}
+
+.header-logo-wrap {
+  grid-area: logo;
+  margin: -18px 0; 
   animation-delay: 0.08s;
 }
 
-.header > :nth-child(3) {
-  animation-delay: 0.16s;
-}
-
-.header > :nth-child(4) {
-  animation-delay: 0.24s;
-}
-
-.header-content {
-  width: min(620px, 100%);
-  min-width: 0;
+.header-logo {
+  display: block;
+  width: clamp(235px, 68vw, 290px); 
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgba(15, 41, 74, 0.18));
 }
 
 .header-eyebrow {
-  margin: 0 0 12px;
-  color: #ff9a5c;
-  font-size: 0.9rem;
-  font-weight: bold;
-  letter-spacing: 0.12em;
+  grid-area: eyebrow;
+  margin: 0;
+  color: #d95814;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  animation-delay: 0.14s;
 }
 
-.header .header-title {
-  margin: 0 0 20px;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
+.header-title-brand {
+  grid-area: title-brand;
+  font-size: clamp(2.15rem, 8.5vw, 2.8rem);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.02;
   letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
+  color: #0f294a;
+  animation-delay: 0.18s;
+}
+
+.header-details {
+  grid-area: details;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 540px;
+  margin-top: 4px;
+  animation-delay: 0.24s;
 }
 
 .header-description {
-  max-width: 560px;
   margin: 0 0 10px;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 1.1rem;
-  line-height: 1.6;
+  color: #1e3a5f;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 .header-delivery {
-  margin: 0 0 28px;
-  color: white;
-  font-weight: 600;
+  margin: 0 0 22px;
+  color: #0f294a;
+  font-weight: 700;
 }
 
-.header-button {
-  display: inline-block;
-  padding: 13px 20px;
-  color: white;
-  font-weight: bold;
-  text-decoration: none;
-  background-color: var(--brand-red);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(181, 18, 23, 0.35);
-  transition:
-    transform 0.2s ease,
-    background-color 0.2s ease;
-}
+/* Vista escritorio (768px en adelante) */
+@media (min-width: 768px) {
+  .header {
+    min-height: 460px;
+    display: grid;
+    align-items: center;
+    padding: 64px max(24px, calc((100% - 1100px) / 2));
+    overflow: visible;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgb(85, 146, 250) 0%,
+        rgba(5, 38, 58, 0.295) 43%,
+        rgba(58, 5, 8, 0.3) 70%,
+        rgba(19, 3, 4, 0.12) 100%
+      ),
+      url('./assets/hero-background5.jpeg');
+    background-position: center, center 30%;
+  }
 
-.header-button:hover {
-  transform: translateY(-2px);
-  background-color: #d01920;
+  .header-container {
+    grid-template-columns: 1.25fr 0.75fr;
+    grid-template-areas:
+      "eyebrow     logo"
+      "title-top   logo"
+      "title-brand logo"
+      "details     logo";
+    justify-items: start;
+    align-items: center;
+    text-align: left;
+    column-gap: 36px;
+    row-gap: 4px;
+  }
+
+  .header-eyebrow {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+  }
+
+  .header-title-top {
+    text-transform: none;
+    font-size: clamp(2.5rem, 4.5vw, 3.8rem);
+    line-height: 1.02;
+  }
+
+  .header-title-brand {
+    font-size: clamp(2.5rem, 4.5vw, 3.8rem);
+    line-height: 1.02;
+    margin-bottom: 14px;
+  }
+
+  .header-logo-wrap {
+    position: relative;
+    justify-self: center;
+    z-index: 2; /* Asegura que quede por encima del borde inferior del banner */
+    margin: 0;
+  }
+
+  .header-logo {
+    width: clamp(240px, 24vw, 320px);
+    transform: scale(1.5);
+    transform-origin: center;
+  }
+
+  .header-details {
+    align-items: flex-start;
+    margin-top: 0;
+  }
+
+  .header-description {
+    font-size: 1.08rem;
+  }
 }
 
 /* Catálogo y tarjetas de producto */
@@ -772,21 +862,6 @@
 
 /* Ajustes específicos para móvil */
 @media (max-width: 600px) {
-  /* Encabezado */
-  .header {
-    min-height: 520px;
-    padding: 56px 20px;
-    background-position: 50% center;
-  }
-
-  .header .header-title {
-    font-size: 2.7rem;
-  }
-
-  .header-description {
-    font-size: 1rem;
-  }
-
   /* Filtros del catálogo */
   .catalog-filters {
     grid-template-columns: 1fr;
@@ -875,7 +950,7 @@
 
   .catalog-pwa-bar {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
   }
 }
 
