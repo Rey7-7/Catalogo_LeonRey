@@ -9,6 +9,9 @@ import facebookIcon from "../assets/facebook.png";
 import whatsappIcon from "../assets/whatsapp.png";
 import CatalogPwaBar from "../components/CatalogPwaBar";
 import { ChevronLeft } from 'lucide-react';
+import { get, set } from "idb-keyval";
+
+const CATALOG_CACHE_KEY = "detochomorocho_catalog_cache";
 
 function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -32,17 +35,26 @@ function CatalogPage() {
 
   // Función reutilizable para cargar productos usando tu servicio público
   const loadProducts = useCallback(async () => {
-    try {
-      const data = await getProducts();
-      setProducts(data);
+  try {
+    const data = await getProducts();
+    setProducts(data);
+    setError(null);
+    // Guarda una copia fresca en IndexedDB cada vez que hay internet
+    await set(CATALOG_CACHE_KEY, data);
+  } catch (err) {
+    console.error(err);
+    // Si no hay conexión, intenta recuperar la última copia guardada en el teléfono
+    const cachedProducts = await get(CATALOG_CACHE_KEY);
+    if (cachedProducts && cachedProducts.length > 0) {
+      setProducts(cachedProducts);
       setError(null);
-    } catch (err) {
-      console.error(err);
+    } else {
       setError("No fue posible cargar los productos.");
-    } finally {
-      setLoading(false);
     }
-  }, []);
+  } finally {
+    setLoading(false);
+  }
+}, []);
 
   // Carga inicial
   useEffect(() => {

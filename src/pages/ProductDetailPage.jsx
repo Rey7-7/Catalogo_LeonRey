@@ -5,6 +5,9 @@ import { Link } from "react-router";
 import { X } from 'lucide-react';
 import { ChevronLeft } from 'lucide-react';
 import { ChevronRight } from 'lucide-react';
+import { get } from "idb-keyval";
+
+const CATALOG_CACHE_KEY = "detochomorocho_catalog_cache";
 
 function ProductDetailPage() {
   const { slug } = useParams();
@@ -16,25 +19,46 @@ function ProductDetailPage() {
   const phoneNumber = "522261009312";
 
   useEffect(() => {
-    async function loadProduct() {
+  async function loadProductDetail() {
+    try {
       setLoading(true);
+      const data = await getProductBySlug(slug); // Tu función actual de productService
+      if (!data) throw new Error("Producto no encontrado");
+      setProduct(data);
       setError(null);
-      setProduct(null);
-      setCurrentImageIndex(0);
-      setIsImageModalOpen(false);
+    } catch (err) {
+      console.error(err);
+      // Si falla por falta de internet, buscamos el producto en el caché del catálogo
+      const cachedList = (await get(CATALOG_CACHE_KEY)) || [];
+      const fallbackProduct = cachedList.find((item) => item.slug === slug);
 
-      try {
-        const data = await getProductBySlug(slug);
-        setProduct(data);
-      } catch (error) {
-        console.error(error);
-        setError("No fue posible cargar el producto.");
-      } finally {
-        setLoading(false);
-      }
+     if (fallbackProduct) {
+      setProduct({
+        ...fallbackProduct,
+        images:
+          fallbackProduct.images?.length > 0
+            ? fallbackProduct.images
+            : fallbackProduct.image
+              ? [
+                  {
+                    _key: "offline-cover",
+                    alt: fallbackProduct.imageAlt || fallbackProduct.name,
+                    url: fallbackProduct.image,
+                  },
+                ]
+              : [],
+      });
+      setError(null);
+    } else {
+      setError("No fue posible cargar el producto.");
     }
-    loadProduct();
-  }, [slug]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  loadProductDetail();
+}, [slug]);
 
   const images = product?.images ?? [];
   const currentImage = images[currentImageIndex];

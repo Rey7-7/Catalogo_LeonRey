@@ -4,9 +4,12 @@ import { get, set } from 'idb-keyval'
 import { Camera, Images } from 'lucide-react'
 import { Link } from 'react-router'
 import ImageCropModal from '../components/ImageCropModal';
+import { Scissors } from 'lucide-react';
+import { X } from 'lucide-react';
 import '../admin.css'
 
 const OFFLINE_QUEUE_KEY = 'leonrey_offline_products'
+const ADMIN_PRODUCTS_CACHE_KEY = 'leonrey_admin_products_cache'
 
 const CATEGORIES = [
   { title: 'Electrónica', value: 'electronics' },
@@ -17,28 +20,6 @@ const CATEGORIES = [
   { title: 'Escolares', value: 'school' },
   { title: 'Otros', value: 'other' },
 ]
-
-function compressImage(file, maxWidth = 1000, quality = 0.78) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = (event) => {
-      const img = new Image()
-      img.src = event.target.result
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        const scale = Math.min(1, maxWidth / img.width)
-        canvas.width = img.width * scale
-        canvas.height = img.height * scale
-        const ctx = canvas.getContext('2d')
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL('image/jpeg', quality))
-      }
-      img.onerror = reject
-    }
-    reader.onerror = reject
-  })
-}
 
 export default function AdminPage() {
   const navigate = useNavigate()
@@ -59,7 +40,7 @@ export default function AdminPage() {
   const [featured, setFeatured] = useState(false)
   // Cada elemento: { isNew: boolean, src: string, assetId?: string, _key?: string }
   const [formImages, setFormImages] = useState([])
-  const [cropQueue, setCropQueue] = useState([]) // Cola de DataURLs pendientes por recortar
+  const [croppingIndex, setCroppingIndex] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState({ type: '', text: '' })
 
@@ -71,6 +52,36 @@ export default function AdminPage() {
     localStorage.removeItem('leonrey_admin_token')
     navigate('/login', { replace: true })
   }, [navigate])
+
+  const optimizeFullImage = (file, maxDimension = 1600, quality = 0.85) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const img = new Image()
+      img.onload = () => {
+        let { width, height } = img
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height * maxDimension) / width)
+            width = maxDimension
+          } else {
+            width = Math.round((width * maxDimension) / height)
+            height = maxDimension
+          }
+        }
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0, width, height)
+        resolve(canvas.toDataURL('image/jpeg', quality))
+      }
+      img.onerror = reject
+      img.src = event.target.result
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
 
   const callAdminApi = useCallback(
     async (payload) => {
@@ -93,18 +104,27 @@ export default function AdminPage() {
     [token, handleLogout]
   )
 
-  const fetchProducts = useCallback(async () => {
-    if (!navigator.onLine) return
-    setLoadingList(true)
-    try {
-      const data = await callAdminApi({ action: 'list' })
-      setProducts(data.products || [])
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoadingList(false)
-    }
-  }, [callAdminApi])
+ const fetchProducts = useCallback(async () => {
+  if (!navigator.onLine) {
+    const cached = (await get(ADMIN_PRODUCTS_CACHE_KEY)) || []
+    setProducts(cached)
+    return
+  }
+
+  setLoadingList(true)
+  try {
+    const data = await callAdminApi({ action: 'list' })
+    const list = data.products || []
+    setProducts(list)
+    await set(ADMIN_PRODUCTS_CACHE_KEY, list)
+  } catch (err) {
+    console.error(err)
+    const cached = (await get(ADMIN_PRODUCTS_CACHE_KEY)) || []
+    if (cached.length) setProducts(cached)
+  } finally {
+    setLoadingList(false)
+  }
+}, [callAdminApi])
 
   const syncOfflineQueue = useCallback(async () => {
     if (!navigator.onLine) return
@@ -163,33 +183,28 @@ export default function AdminPage() {
     return () => clearTimeout(timer)
   }, [feedback])
 
-  const readFileAsDataURL = (file) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = reject
-    reader.readAsDataURL(file)
-  })
-
   const handleImageSelect = async (e) => {
     const files = Array.from(e.target.files || [])
     if (!files.length) return
 
-    const slotsLeft = 6 - formImages.length - cropQueue.length
+    const slotsLeft = 6 - formImages.length
     const selected = files.slice(0, Math.max(0, slotsLeft))
-    const rawUrls = await Promise.all(selected.map(readFileAsDataURL))
+    const optimizedUrls = await Promise.all(selected.map((file) => optimizeFullImage(file)))
 
-    setCropQueue((prev) => [...prev, ...rawUrls])
+    setFormImages((prev) => [
+      ...prev,
+      ...optimizedUrls.map((src) => ({ isNew: true, src })),
+    ])
     e.target.value = ''
   }
 
   const handleCropConfirm = (croppedDataUrl) => {
-    setFormImages((prev) => [...prev, { isNew: true, src: croppedDataUrl }])
-    setCropQueue((prev) => prev.slice(1))
-  }
-
-  const handleCropCancel = () => {
-    setCropQueue((prev) => prev.slice(1))
+    setFormImages((prev) =>
+      prev.map((img, idx) =>
+        idx === croppingIndex ? { isNew: true, src: croppedDataUrl } : img
+      )
+    )
+    setCroppingIndex(null)
   }
 
   const removeImage = (index) => {
@@ -391,8 +406,19 @@ export default function AdminPage() {
                   {formImages.map((img, idx) => (
                     <div key={idx} className="admin-photo-thumb">
                       <img src={img.src} alt={`Vista previa ${idx + 1}`} />
-                      <button type="button" onClick={() => removeImage(idx)}>
-                        ×
+                      <button
+                        type="button"
+                        className="admin-photo-crop-btn"
+                        onClick={() => setCroppingIndex(idx)}
+                      >
+                        <Scissors size={15} strokeWidth={2}/>
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-photo-remove-btn"
+                        onClick={() => removeImage(idx)}
+                      >
+                        <X size={17} strokeWidth={2}/>
                       </button>
                     </div>
                   ))}
@@ -553,7 +579,7 @@ export default function AdminPage() {
               <div className="admin-items-grid">
                 {products.map((prod) => (
                   <div key={prod._id} className="admin-item-card">
-                    <img src={prod.imageUrl} alt={prod.name} />
+                    <img src={prod.imageUrl} alt={prod.name} onClick={() => startEditing(prod)} className="admin-item-image"/>
                     <div className="admin-item-info">
                       <strong>{prod.name}</strong>
                       <span>${prod.price}</span>
@@ -614,12 +640,11 @@ export default function AdminPage() {
         </button>
       </nav>
 
-      {cropQueue.length > 0 && (
+      {croppingIndex !== null && formImages[croppingIndex] && (
         <ImageCropModal
-          imageSrc={cropQueue[0]}
-          queueInfo={cropQueue.length > 1 ? `Quedan ${cropQueue.length}` : ''}
+          imageSrc={formImages[croppingIndex].src}
           onConfirm={handleCropConfirm}
-          onCancel={handleCropCancel}
+          onCancel={() => setCroppingIndex(null)}
         />
       )}
     </div>

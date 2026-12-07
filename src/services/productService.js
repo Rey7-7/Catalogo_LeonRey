@@ -12,7 +12,12 @@ const PRODUCTS_QUERY = `
         featured,
         category,
         "image": images[0].asset->url,
-        "imageAlt": images[0].alt
+        "imageAlt": images[0].alt,
+        "images": images[] {
+            _key,
+            alt,
+            "url": asset->url
+        }
     }
 `
 
