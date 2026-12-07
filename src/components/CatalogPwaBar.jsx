@@ -68,7 +68,7 @@ export default function CatalogPwaBar() {
 
   return (
     <div className="catalog-pwa-bar">
-      {notifPermission === 'default' || !isAdmin && (
+      {notifPermission === 'default' && !isAdmin && (
         <button
           type="button"
           onClick={handleEnableNotifications}
