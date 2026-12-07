@@ -558,6 +558,53 @@
   border-top: 3px solid var(--brand-red, #b51217);
 }
 
+.admin-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  color: var(--brand-black, #171313);
+  background-color: #f4f1ed;
+  border: 1px solid #d6d0c8;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  background-color: var(--brand-cream, #f7f2ed);
+  border: 1px dashed #c8bfb5;
+  border-radius: 12px;
+}
+
+.admin-preview-hint {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #666666;
+}
+
+.admin-preview-card-slot {
+  width: 100%;
+  max-width: 220px;
+  text-align: left;
+}
+
 /* Modal de recorte 4:3 */
 .crop-modal-overlay {
   position: fixed;
@@ -589,11 +636,48 @@
   cursor: pointer;
 }
 
-.crop-area-wrapper {
+crop-area-wrapper {
   position: relative;
   flex: 1;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
   background: #000000;
+  touch-action: none;
+}
+
+.crop-target-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  width: auto;
+  height: auto;
+}
+
+.crop-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.crop-preset-btn {
+  padding: 8px 10px;
+  color: #dddddd;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.crop-preset-btn.active {
+  color: white;
+  background: var(--brand-red, #b51217);
+  border-color: var(--brand-red, #b51217);
 }
 
 .crop-modal-footer {
@@ -617,18 +701,6 @@
 
 .crop-res-indicator .warn {
   color: #fcd34d;
-}
-
-.crop-zoom-control {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.9rem;
-}
-
-.crop-zoom-control input[type='range'] {
-  flex: 1;
-  accent-color: var(--brand-red, #b51217);
 }
 
 .admin-item-image {

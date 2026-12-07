@@ -1,129 +1,182 @@
-import { useState, useCallback } from 'react'
-import Cropper from 'react-easy-crop'
+import { useState, useRef } from 'react'
+import ReactCrop, {centerCrop, makeAspectCrop} from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
 
-const RECOMMENDED_W = 1600
-const RECOMMENDED_H = 1200
-const MIN_W = 1200
-const MIN_H = 900
-
-function createImage(url) {
-  return new Promise((resolve, reject) => {
-    const image = new Image()
-    image.addEventListener('load', () => resolve(image))
-    image.addEventListener('error', (error) => reject(error))
-    image.src = url
+export default function ImageCropModal({ imageSrc, onConfirm, onCancel }) {
+  const imgRef = useRef(null)
+  const [aspect, setAspect] = useState(undefined) // undefined = recorte 100% libre
+  const [crop, setCrop] = useState({
+    unit: '%',
+    x: 5,
+    y: 5,
+    width: 90,
+    height: 90,
   })
-}
+  const [naturalSize, setNaturalSize] = useState({ width: 0, height: 0 })
 
-async function getCroppedImg(imageSrc, pixelCrop, quality = 0.85) {
-  const image = await createImage(imageSrc)
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
+  const handleImageLoad = (e) => {
+    const { naturalWidth, naturalHeight } = e.currentTarget
+    setNaturalSize({ width: naturalWidth, height: naturalHeight })
+  }
 
-  // Si el recorte supera 1600x1200, lo escalamos exactamente a 1600x1200.
-  // Si es menor (ej. 1300x975), mantenemos su resolución nativa para no pixelar.
-  const targetWidth = Math.min(RECOMMENDED_W, Math.round(pixelCrop.width))
-  const targetHeight = Math.min(RECOMMENDED_H, Math.round(pixelCrop.height))
+const handleSelectAspect = (newAspect) => {
+  setAspect(newAspect)
 
-  canvas.width = targetWidth
-  canvas.height = targetHeight
+  const img = imgRef.current
+  if (!img || !newAspect) {
+    // Modo Libre: marco amplio centrado
+    setCrop({
+      unit: '%',
+      x: 10,
+      y: 10,
+      width: 80,
+      height: 80,
+    })
+    return
+  }
 
-  ctx.drawImage(
-    image,
-    pixelCrop.x,
-    pixelCrop.y,
-    pixelCrop.width,
-    pixelCrop.height,
-    0,
-    0,
-    targetWidth,
-    targetHeight
+  // Modo con proporción fija (1:1 o 4:3): calcula el rectángulo exacto según el tamaño real de la imagen
+  const nextCrop = centerCrop(
+    makeAspectCrop(
+      {
+        unit: '%',
+        width: 80,
+      },
+      newAspect,
+      img.width,
+      img.height
+    ),
+    img.width,
+    img.height
   )
 
-  return {
-    dataUrl: canvas.toDataURL('image/jpeg', quality),
-    width: targetWidth,
-    height: targetHeight,
-  }
+  setCrop(nextCrop)
 }
 
-export default function ImageCropModal({ imageSrc, queueInfo, onConfirm, onCancel }) {
-  const [crop, setCrop] = useState({ x: 0, y: 0 })
-  const [zoom, setZoom] = useState(1)
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null)
-  const [processing, setProcessing] = useState(false)
+  // Calcula dimensiones finales en píxeles reales para mostrarlas al usuario
+  const getOutputDimensions = () => {
+    const img = imgRef.current
+    if (!img || !crop.width || !crop.height) return { width: 0, height: 0 }
 
-  const onCropComplete = useCallback((_, croppedPixels) => {
-    setCroppedAreaPixels(croppedPixels)
-  }, [])
-
-  const handleSave = async () => {
-    if (!croppedAreaPixels) return
-    setProcessing(true)
-    try {
-      const result = await getCroppedImg(imageSrc, croppedAreaPixels)
-      onConfirm(result.dataUrl)
-    } finally {
-      setProcessing(false)
+    let srcW, srcH
+    if (crop.unit === '%') {
+      srcW = (crop.width / 100) * img.naturalWidth
+      srcH = (crop.height / 100) * img.naturalHeight
+    } else {
+      srcW = crop.width * (img.naturalWidth / img.width)
+      srcH = crop.height * (img.naturalHeight / img.height)
     }
+
+    const maxDimension = 1600
+    if (srcW > maxDimension || srcH > maxDimension) {
+      if (srcW > srcH) {
+        srcH = (srcH * maxDimension) / srcW
+        srcW = maxDimension
+      } else {
+        srcW = (srcW * maxDimension) / srcH
+        srcH = maxDimension
+      }
+    }
+
+    return { width: Math.round(srcW), height: Math.round(srcH) }
   }
 
-  const rawW = croppedAreaPixels ? Math.round(croppedAreaPixels.width) : 0
-  const rawH = croppedAreaPixels ? Math.round(croppedAreaPixels.height) : 0
-  const isBelowMin = rawW > 0 && (rawW < MIN_W || rawH < MIN_H)
+  const handleConfirm = () => {
+    const img = imgRef.current
+    if (!img || !crop.width || !crop.height) return
+
+    let srcX, srcY, srcW, srcH
+    if (crop.unit === '%') {
+      srcX = (crop.x / 100) * img.naturalWidth
+      srcY = (crop.y / 100) * img.naturalHeight
+      srcW = (crop.width / 100) * img.naturalWidth
+      srcH = (crop.height / 100) * img.naturalHeight
+    } else {
+      const scaleX = img.naturalWidth / img.width
+      const scaleY = img.naturalHeight / img.height
+      srcX = crop.x * scaleX
+      srcY = crop.y * scaleY
+      srcW = crop.width * scaleX
+      srcH = crop.height * scaleY
+    }
+
+    const { width: outW, height: outH } = getOutputDimensions()
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, outW)
+    canvas.height = Math.max(1, outH)
+
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, canvas.width, canvas.height)
+
+    const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.85)
+    onConfirm(croppedDataUrl)
+  }
+
+  const output = getOutputDimensions()
 
   return (
-    <div className="crop-modal-overlay">
+    <div className="crop-modal-overlay" role="dialog" aria-modal="true">
       <div className="crop-modal-header">
-        <strong>
-          Encuadrar foto (4:3) {queueInfo ? `· ${queueInfo}` : ''}
-        </strong>
+        <strong>Recortar imagen</strong>
         <button type="button" onClick={onCancel} className="crop-cancel-btn">
           Cancelar
         </button>
       </div>
 
       <div className="crop-area-wrapper">
-        <Cropper
-          image={imageSrc}
+        <ReactCrop
           crop={crop}
-          zoom={zoom}
-          aspect={4 / 3}
-          onCropChange={setCrop}
-          onZoomChange={setZoom}
-          onCropComplete={onCropComplete}
-        />
+          onChange={(pixelCrop, percentCrop) => setCrop(percentCrop)}
+          aspect={aspect}
+          minWidth={30}
+          minHeight={30}
+        >
+          <img
+            ref={imgRef}
+            src={imageSrc}
+            alt="Área de recorte"
+            crossOrigin="anonymous"
+            onLoad={handleImageLoad}
+            className="crop-target-img"
+          />
+        </ReactCrop>
       </div>
 
       <div className="crop-modal-footer">
-        <div className="crop-res-indicator">
-          {rawW > 0 && (
-            <span className={isBelowMin ? 'warn' : 'ok'}>
-              Salida: {Math.min(RECOMMENDED_W, rawW)} × {Math.min(RECOMMENDED_H, rawH)} px
-              {isBelowMin ? ` (Mínimo recomendado: ${MIN_W}×${MIN_H})` : ' · Calidad óptima'}
-            </span>
-          )}
+        <div className="crop-presets">
+          <button
+            type="button"
+            className={`crop-preset-btn ${aspect === undefined ? 'active' : ''}`}
+            onClick={() => handleSelectAspect(undefined)}
+          >
+            Libre
+          </button>
+          <button
+            type="button"
+            className={`crop-preset-btn ${aspect === 1 ? 'active' : ''}`}
+            onClick={() => handleSelectAspect(1)}
+          >
+            1:1 Cuadrado
+          </button>
+          <button
+            type="button"
+            className={`crop-preset-btn ${aspect === 4 / 3 ? 'active' : ''}`}
+            onClick={() => handleSelectAspect(4 / 3)}
+          >
+            4:3 Horizontal
+          </button>
         </div>
 
-        <label className="crop-zoom-control">
-          <span>Zoom</span>
-          <input
-            type="range"
-            min={1}
-            max={3}
-            step={0.05}
-            value={zoom}
-            onChange={(e) => setZoom(Number(e.target.value))}
-          />
-        </label>
+        {naturalSize.width > 0 && (
+          <div className="crop-res-indicator">
+            <span className={output.width >= 500 && output.height >= 500 ? 'ok' : 'warn'}>
+              Tamaño final: {output.width} × {output.height} px
+            </span>
+          </div>
+        )}
 
-        <button
-          type="button"
-          className="admin-btn-primary"
-          onClick={handleSave}
-          disabled={processing}
-        >
-          {processing ? 'Procesando...' : 'Usar este recorte'}
+        <button type="button" onClick={handleConfirm} className="admin-btn-primary">
+          Aplicar recorte
         </button>
       </div>
     </div>

@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { get, set } from 'idb-keyval'
-import { Camera, Images } from 'lucide-react'
 import { Link } from 'react-router'
 import ImageCropModal from '../components/ImageCropModal';
-import { Scissors } from 'lucide-react';
-import { X } from 'lucide-react';
 import '../admin.css'
+import { Camera, Images, Scissors, X, Eye } from 'lucide-react'
+import ProductCard from '../components/ProductCard'
 
 const OFFLINE_QUEUE_KEY = 'leonrey_offline_products'
 const ADMIN_PRODUCTS_CACHE_KEY = 'leonrey_admin_products_cache'
@@ -24,6 +23,7 @@ const CATEGORIES = [
 export default function AdminPage() {
   const navigate = useNavigate()
   const token = localStorage.getItem('leonrey_admin_token')
+  const [showPreview, setShowPreview] = useState(false)
 
   const [activeTab, setActiveTab] = useState('new') // 'new' | 'list'
   const [editingId, setEditingId] = useState(null)
@@ -538,6 +538,43 @@ export default function AdminPage() {
                 />
                 <span>Producto destacado</span>
               </label>
+            </div>
+
+            <div className="admin-preview-section">
+              <button
+                type="button"
+                className="admin-preview-toggle"
+                onClick={() => setShowPreview((prev) => !prev)}
+              >
+                <Eye size={18} strokeWidth={2} />
+                <span>{showPreview ? 'Ocultar vista previa' : 'Ver cómo quedará en la tienda'}</span>
+              </button>
+
+              {showPreview && (
+                <div className="admin-preview-box">
+                  <span className="admin-preview-hint">Así se verá en el catálogo móvil:</span>
+                  <div
+                    className="admin-preview-card-slot"
+                    onClickCapture={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                    }}
+                  >
+                    <ProductCard
+                      _id={editingId || 'preview-id'}
+                      name={name.trim() || 'Nombre del producto'}
+                      slug="vista-previa"
+                      price={Number(price) || 0}
+                      category={category}
+                      description={description.trim() || 'Descripción del producto...'}
+                      inStock={inStock}
+                      featured={featured}
+                      image={formImages[0]?.src || ''}
+                      imageAlt={name.trim() || 'Vista previa'}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             <button type="submit" className="admin-btn-primary" disabled={submitting}>
